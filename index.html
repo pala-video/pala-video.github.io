@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PALA — Physics First, Aesthetics Later</title>
+<meta name="description" content="PALA reallocates inference compute across denoising stages: early physics-guided trajectory pruning, then late aesthetic gradient guidance, both on noisy latents with a frozen video generator.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Physics First, Aesthetics Later: Efficient Inference-Time Reward Alignment for Video Generation">
+<meta property="og:description" content="Better physics and finer details, with less compute. Early physics-guided pruning, late aesthetic guidance, frozen generator.">
+<meta property="og:url" content="https://pala-video.github.io/">
+<meta property="og:image" content="https://pala-video.github.io/static/videos/overview/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<link rel="preload" href="static/fonts/IBMPlexSans-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/css/fonts.css">
+<link rel="stylesheet" href="static/css/style.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ============================================================ nav -->
+<header class="nav" id="nav">
+  <div class="nav__progress" aria-hidden="true"><span id="progress"></span></div>
+  <div class="nav__inner">
+    <a class="brand" href="#top" aria-label="PALA, back to top">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 7h9M3 13h9M3 19h9M3 25h9" stroke="#C5CDD9" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M3 16h13" stroke="#1668E3" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M16 16c5 0 7-6 13-6" stroke="#EC6A12" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        <circle cx="16" cy="16" r="2.6" fill="#1668E3"/>
+      </svg>
+      <span>PALA</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#why">Why this order</a>
+      <a href="#method">Method</a>
+      <a href="#physics">Physics</a>
+      <a href="#aesthetics">Aesthetics</a>
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="#cite">Cite</a>
+    </nav>
+    <a class="nav__cta" data-link="paper" href="#">Read paper <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- =========================================================== hero -->
+<section class="hero" id="top">
+  <div class="hero__bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="hero__kicker"><b>PALA</b> <span>Physics-first, Aesthetics-Later Alignment</span></p>
+    <h1 class="hero__title">
+      <span class="t-phys">Physics First,</span>
+      <span class="t-aes">Aesthetics Later</span>
+    </h1>
+    <p class="hero__sub">Efficient Inference-Time Reward Alignment for Video Generation</p>
+
+    <p class="authors">
+      <span><a href="https://zhaozixiang1228.github.io/" target="_blank" rel="noopener">Zixiang Zhao</a><sup>1</sup></span>
+      <span><a href="https://woodlingbombardier-dev.github.io/" target="_blank" rel="noopener">Yanfei Gong</a><sup>2</sup></span>
+      <span><a href="https://gohyojun15.github.io/" target="_blank" rel="noopener">Hyojun Go</a><sup>1</sup></span>
+      <span><a href="https://person.zju.edu.cn/en/liuping" target="_blank" rel="noopener">Ping Liu</a><sup>2</sup></span>
+      <span><a href="https://scholar.google.com/citations?user=FZuNgqIAAAAJ&amp;hl=en&amp;oi=ao" target="_blank" rel="noopener">Konrad Schindler</a><sup>1</sup></span>
+    </p>
+    <p class="affils affils--logos">
+      <span><sup>1</sup><a href="https://ethz.ch/en.html" target="_blank" rel="noopener" title="ETH Zürich"><img class="afflogo afflogo--eth" src="static/images/logo_eth.svg" alt="ETH Zürich" width="120" height="20"></a></span>
+      <span><sup>2</sup><a href="https://www.zju.edu.cn/english/" target="_blank" rel="noopener" title="Zhejiang University"><img class="afflogo afflogo--zju" src="static/images/logo_zju.svg" alt="Zhejiang University" width="258" height="73"></a></span>
+    </p>
+
+    <div class="actions">
+      <a class="btn btn--solid" data-link="paper" href="#">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3.5 3.5v11.5h-10.5z M12 2.5v3.5h3.5 M7.5 10h5 M7.5 13h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        Paper
+      </a>
+      <a class="btn" href="#film">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5.2v9.6l8-4.8z" fill="currentColor"/></svg>
+        Watch the film
+      </a>
+      <a class="btn" data-link="code" href="#">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 6l-4 4 4 4 M13 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Code
+      </a>
+      <a class="btn" href="#cite">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6.5c0-1.4 1-2.5 2.5-2.5S9 5.100 9 6.500c0 2.500-1.500 4.500-4 5.500 M11 6.500c0-1.400 1-2.500 2.500-2.500S16 5.100 16 6.500c0 2.500-1.500 4.500-4 5.500" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        BibTeX
+      </a>
+    </div>
+
+    <!-- The pruning animation: N noise seeds -> K -> 1 -> guided -> video -->
+    <div class="stage" id="stage">
+      <div class="stage__head">
+        <span class="chip chip--phys"><i></i>Stage I · physics-first adaptive pruning</span>
+        <span class="chip chip--aes"><i></i>Stage II · aesthetics-later gradient guidance</span>
+      </div>
+      <div class="stage__body">
+        <figure class="io io--in">
+          <img src="static/images/hero_condition.jpg" width="480" height="264" alt="Conditioning image: a halved orange on a glass cutting board">
+          <figcaption><b>Image + prompt</b><span>“A knife cuts an orange in half.”</span></figcaption>
+        </figure>
+        <div class="stage__plot">
+          <canvas id="hero-canvas" role="img" aria-label="Animation: 24 independent denoising trajectories start from noise. A physics ranking prunes them to 8 and then to 1 early in denoising. Only the surviving trajectory receives aesthetic gradient guidance in the last 20 steps before it is decoded into the output video."></canvas>
+          <div class="stage__axis" aria-hidden="true">
+            <span style="left:0%">0</span><span style="left:20%">10</span><span style="left:40%">20</span><span style="left:60%">30</span><span style="left:80%">40</span><span style="left:100%">50</span>
+            <em>denoising step</em>
+          </div>
+        </div>
+        <figure class="io io--out" id="stage-out">
+          <video muted playsinline loop preload="metadata" poster="static/videos/physics/orange/poster.jpg" src="static/videos/physics/orange/pala.mp4" aria-label="PALA output video: a knife cuts an orange into two halves"></video>
+          <figcaption><b>Output video</b><span>decoded once, at the end</span></figcaption>
+        </figure>
+      </div>
+      <div class="stage__meter">
+        <div class="meter">
+          <span class="meter__label">Active trajectories</span>
+          <span class="meter__value" id="m-active">24</span>
+        </div>
+        <div class="meter meter--wide">
+          <span class="meter__label">Denoising steps spent</span>
+          <div class="meter__bars">
+            <div class="mbar"><span class="mbar__name">PALA<sub>24</sub></span><span class="mbar__track"><i id="m-pala"></i></span><span class="mbar__num" id="m-pala-num">0</span></div>
+            <div class="mbar mbar--ref"><span class="mbar__name">Best-of-16</span><span class="mbar__track"><i id="m-bon"></i></span><span class="mbar__num" id="m-bon-num">0</span></div>
+          </div>
+        </div>
+        <p class="meter__note">Decision steps adapt per prompt; shown at their Wan2.2 Physics-IQ means. PALA<sub>24</sub>: 24 × 4.95 + 8 × 20.45 + 1 × 24.6 ≈ 307 steps per video. Best-of-16: 16 × 50 = 800.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================== stats -->
+<section class="stats" aria-label="Headline results">
+  <div class="wrap stats__grid">
+    <div class="stat reveal">
+      <p class="stat__value t-phys"><span data-count="2.26" data-prefix="+" data-digits="2">+2.26</span></p>
+      <p class="stat__label">Physics-IQ points over Best-of-16</p>
+      <p class="stat__note">Wan2.2: 34.81 → 37.07. Cosmos3-Nano: 35.60 → 37.23.</p>
+    </div>
+    <div class="stat reveal">
+      <p class="stat__value t-phys"><span data-count="2.4" data-suffix="×" data-digits="1">2.4×</span></p>
+      <p class="stat__label">faster than Best-of-16</p>
+      <p class="stat__note">2,966 → 1,251 GPU-seconds per video on Wan2.2; 3,552 → 1,506 on Cosmos3-Nano.</p>
+    </div>
+    <div class="stat reveal">
+      <p class="stat__value t-aes"><span data-count="3.3" data-prefix="+" data-suffix="%" data-digits="1">+3.3%</span></p>
+      <p class="stat__label">mean aesthetic gain on Physics-IQ</p>
+      <p class="stat__note">Wan2.2: +3.3%. Cosmos3-Nano: +4.0%. Over a single sample, averaged over six evaluators.</p>
+    </div>
+    <div class="stat reveal">
+      <p class="stat__value t-aes"><span data-count="76" data-suffix="×" data-digits="0">76×</span></p>
+      <p class="stat__label">faster aesthetic gradient step</p>
+      <p class="stat__note">Reward stitching reads noisy latents directly; physics reads are 11× faster. No intermediate decode.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= overview -->
+<section class="section" id="overview">
+  <div class="wrap">
+    <header class="section__head reveal">
+      <p class="kicker"><span>01</span> Overview</p>
+      <h2>Beautiful frames can still break physics.</h2>
+    </header>
+    <div class="split">
+      <ul class="points reveal">
+        <li><span class="points__tag">Problem</span><p>Generated videos look right but move wrong: objects deform on contact, liquids fail to accumulate, motion drifts.</p></li>
+        <li><span class="points__tag">Bottleneck</span><p>Inference-time alignment can fix this with frozen weights, but scoring and guiding video trajectories is expensive. The question is where to spend the compute.</p></li>
+        <li><span class="points__tag">PALA</span><p>Prune many candidates early by physics, then refine only the survivor’s appearance with late aesthetic gradients.</p></li>
+      </ul>
+      <aside class="tldr reveal">
+        <p class="tldr__tag">In one line</p>
+        <p class="tldr__text"><span class="t-phys">Search for physics</span> while it is still undecided. <span class="t-aes">Refine aesthetics</span> once structure and motion are set.</p>
+        <ul class="tldr__list">
+          <li>Generator weights stay frozen.</li>
+          <li>Both rewards read noisy latents directly.</li>
+          <li>One VAE decode, at the very end.</li>
+          <li>Evaluated on Wan2.2 and Cosmos3-Nano.</li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="film reveal" id="film">
+      <div class="film__frame">
+        <video id="film-video" controls preload="none" playsinline poster="static/videos/overview/poster.jpg">
+          <source src="static/videos/overview/pala_overview.mp4" type="video/mp4">
+        </video>
+        <button class="film__play" id="film-play" type="button" aria-label="Play the overview film">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <p class="film__cap"><b>The five-minute film.</b> Motivation, method and results, narrated and subtitled.</p>
+    </div>
+
+    <details class="abstract reveal">
+      <summary><span>Abstract</span></summary>
+      <p>Generating visually appealing videos with plausible physical dynamics requires aligning distinct objectives under a limited inference budget. For conventional best-of-<i>N</i> selection, one must fully generate every candidate, while reward guidance on decoded videos incurs repeated reconstruction and differentiation costs. We propose <strong>PALA</strong> (<strong>P</strong>hysics-first, <strong>A</strong>esthetics-<strong>L</strong>ater <strong>A</strong>lignment), a framework that reallocates inference compute across denoising stages to efficiently align physical plausibility and visual quality. Motivated by the observation that, during denoising, structure and motion emerge before detailed appearance, PALA separates physics-based selection from aesthetic refinement. Many independent trajectories are explored but ranked and pruned early with the help of a learned surrogate function for a physics reward, derived from a latent world model. Pruning avoids completing implausible candidates, thus enabling a larger initial candidate pool under the same inference budget. PALA then applies late denoising steps with aesthetic gradients only to the best candidate trajectory, limiting interference with structure and motion. Both stages adapt reward stitching to score noisy video latents directly and avoid intermediate video decoding, while keeping the generator parameters fixed. Experiments with Wan2.2 and Cosmos3-Nano demonstrate that PALA improves both physical plausibility and aesthetic quality, while at the same time reducing inference cost. Systematic analyses further support PALA’s staggered alignment strategy across denoising stages.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============================================================ why -->
+<section class="section section--tint" id="why">
+  <div class="wrap">
+    <header class="section__head reveal">
+      <p class="kicker"><span>02</span> Why this order</p>
+      <h2>Structure and motion settle early.<br>Appearance stays open late.</h2>
+      <p class="section__lede">Three independent probes of the denoising process, on two generators, point the same way.</p>
+    </header>
+
+    <div class="evidence">
+      <article class="card ev reveal">
+        <p class="ev__tag">Probe 1 · Trajectory splitting</p>
+        <h3>Branch late, and the physics no longer changes.</h3>
+        <figure class="fig">
+          <img src="static/images/fig_glass.svg" width="182" height="94" loading="lazy" alt="Line chart of remaining variation against denoising step for Wan2.2 and Cosmos3-Nano. Physics-IQ score and coarse-structure differences shrink faster than texture and LAION-score differences, which remain substantial late in denoising.">
+          <figcaption>Remaining variation after splitting. 1 = as varied as independent seeds, 0 = none left.</figcaption>
+        </figure>
+        <p>Split one latent into four continuations (GLASS Flows): the later the split, the less they differ in Physics-IQ score and coarse structure, while texture and aesthetic score keep varying.</p>
+      </article>
+
+      <article class="card ev reveal">
+        <p class="ev__tag">Probe 2 · Step compression</p>
+        <h3>Squeeze the early steps, and motion goes.</h3>
+        <div class="pair">
+          <div class="pair__item">
+            <p class="pair__num t-phys">−40%</p>
+            <p class="pair__txt">optical-flow energy when the <b>first</b> 15 of 50 steps are compressed into 2 updates <span>(Wan2.2; −29% on Cosmos3-Nano)</span></p>
+          </div>
+          <div class="pair__item">
+            <p class="pair__num t-aes">+26%</p>
+            <p class="pair__txt">texture flicker when the <b>last</b> 15 steps are compressed instead <span>(both generators)</span></p>
+          </div>
+        </div>
+        <p>Early steps carry motion and coarse structure; late steps carry fine texture.</p>
+      </article>
+
+      <article class="card ev reveal">
+        <p class="ev__tag">Probe 3 · Spectral analysis</p>
+        <h3>Layout, then motion, then fine appearance.</h3>
+        <figure class="fig">
+          <img src="static/images/fig_spectral.svg" width="245" height="114" loading="lazy" alt="Recoverable signal fraction against denoising step for Wan2.2 and Cosmos3-Nano. The layout curve saturates within the first ten steps, the motion curve rises through the middle steps, and the appearance curve rises only in the last fifteen steps.">
+          <figcaption>Estimated recoverable signal fraction per frequency band (VideoPhy-1 latents).</figcaption>
+        </figure>
+        <p>Half recoverable from noise: layout by step 3, motion by steps 17–21, fine appearance only by steps 38–41.</p>
+      </article>
+    </div>
+
+    <p class="verdict reveal"><span class="t-phys">Select physical outcomes</span> before detailed appearance is resolved, <span class="t-aes">then refine aesthetics</span> where edits barely touch layout and motion.</p>
+  </div>
+</section>
+
+<!-- ========================================================= method -->
+<section class="section" id="method">
+  <div class="wrap">
+    <header class="section__head reveal">
+      <p class="kicker"><span>03</span> Method</p>
+      <h2>Explore, prune, refine. Each where it works best.</h2>
+      <p class="section__lede">Three inference-time strategies with complementary strengths. PALA gives each the objective and the denoising window it suits.</p>
+    </header>
+
+    <div class="strategies">
+      <article class="card strat reveal">
+        <svg viewBox="0 0 240 104" role="img" aria-label="Diagram: five trajectories all run to completion before one is selected">
+          <g stroke="#2B3445" stroke-width="2" stroke-linecap="round"><path d="M16 16H186M16 34H186M16 52H186M16 70H186M16 88H186"/></g>
+          <g fill="#2B3445"><circle cx="16" cy="16" r="3.500"/><circle cx="16" cy="34" r="3.500"/><circle cx="16" cy="52" r="3.500"/><circle cx="16" cy="70" r="3.500"/><circle cx="16" cy="88" r="3.500"/></g>
+          <path d="M200 10V94" stroke="#2B3445" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M200 52H226M220 46l6 6-6 6" fill="none" stroke="#2B3445" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3>Best-of-<i>N</i></h3>
+        <p class="strat__role">Explore</p>
+        <p>Needs only reward rankings, but pays the full generation cost for every rejected video.</p>
+      </article>
+      <article class="card strat reveal">
+        <svg viewBox="0 0 240 104" role="img" aria-label="Diagram: five trajectories are scored and pruned at two intermediate steps until one remains">
+          <g stroke="#2B3445" stroke-width="2" stroke-linecap="round"><path d="M16 16H88M16 34H88M16 52H88M16 70H88M16 88H88"/></g>
+          <g fill="#2B3445"><circle cx="16" cy="16" r="3.500"/><circle cx="16" cy="34" r="3.500"/><circle cx="16" cy="52" r="3.500"/><circle cx="16" cy="70" r="3.500"/><circle cx="16" cy="88" r="3.500"/></g>
+          <g stroke="#1668E3" stroke-width="2" stroke-linecap="round"><path d="M88 34H160M88 70H160M160 70H226"/><path d="M88 8V96M160 8V96" stroke-dasharray="2 5" stroke-width="1.600"/></g>
+          <g stroke="#1668E3" stroke-width="2" stroke-linecap="round"><path d="M83 11l10 10M93 11l-10 10M83 47l10 10M93 47l-10 10M83 83l10 10M93 83l-10 10M155 29l10 10M165 29l-10 10"/></g>
+          <path d="M220 64l6 6-6 6" fill="none" stroke="#1668E3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3>Intermediate search</h3>
+        <p class="strat__role t-phys">Prune</p>
+        <p>Reallocates compute during denoising, but selection is a slow way to improve fine appearance.</p>
+      </article>
+      <article class="card strat reveal">
+        <svg viewBox="0 0 240 104" role="img" aria-label="Diagram: one trajectory is bent away from its unguided path by reward gradients">
+          <path d="M16 78C70 62 150 74 226 58" fill="none" stroke="#9AA5B4" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round"/>
+          <path d="M16 78C70 40 150 44 222 18" fill="none" stroke="#EC6A12" stroke-width="2.600" stroke-linecap="round"/>
+          <path d="M216 14l8 3-5 7" fill="none" stroke="#EC6A12" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>
+          <g stroke="#EC6A12" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M70 66V54M66 58l4-4 4 4M124 68V46M120 50l4-4 4 4M180 65V36M176 40l4-4 4 4"/></g>
+          <circle cx="16" cy="78" r="3.500" fill="#EC6A12"/>
+        </svg>
+        <h3>Gradient guidance</h3>
+        <p class="strat__role t-aes">Refine</p>
+        <p>Refines one trajectory with reward gradients, but local derivatives struggle with motion that spans many frames.</p>
+      </article>
+    </div>
+
+    <figure class="card methodfig reveal">
+      <div class="methodfig__scroll">
+        <img src="static/images/fig_method.svg" width="997" height="333" loading="lazy" alt="Overview of PALA. (a) Physics-first adaptive pruning: N independent noise candidates are pruned to K survivors at step d1 and to one survivor at step d2. (b) Aesthetics-later guidance: only the survivor is refined over the late denoising steps, then decoded once. (c) Stitched physics ranking: a frozen diffusion prefix, a trainable stitch adapter and a V-JEPA 2 physics reward head output a ranking score from the noisy latent. (d) Stitched aesthetic gradients: a frozen diffusion prefix, a stitch adapter, a CLIP suffix and the LAION MLP output a score whose gradient flows back to the latent.">
+      </div>
+      <figcaption><b>PALA at a glance.</b> A stitched physics model prunes <i>N</i> independent trajectories to <i>K</i>, then to one. A separate stitched aesthetic model guides only the survivor, late. Both read noisy latents; nothing is decoded until the end.</figcaption>
+    </figure>
+
+    <div class="card schedule reveal" aria-label="PALA's schedule over the 50 denoising steps">
+      <h3>The schedule follows the signal.</h3>
+      <p class="schedule__lede">PALA decides about physics while motion is still forming, and edits appearance while fine detail is still unresolved.</p>
+      <div class="sched__scroll"><div class="sched">
+        <div class="sched__row sched__row--sig">
+          <p class="sched__name">Signal half recoverable</p>
+          <div class="sched__track">
+            <span class="sb sb--sig" style="left:6%;width:2%"><b>Layout</b><small>step 3</small></span>
+            <span class="sb sb--sig" style="left:34%;width:10%"><b>Motion</b><small>steps 17–21</small></span>
+            <span class="sb sb--sig sb--flip" style="left:76%;width:8%"><b>Fine appearance</b><small>steps 38–41</small></span>
+          </div>
+        </div>
+        <div class="sched__row">
+          <p class="sched__name">PALA acts</p>
+          <div class="sched__track">
+            <span class="sb sb--phys" style="left:8%;width:12%"><b>24 → 8</b><small><i>d</i><sub>1</sub> in steps 4–9</small></span>
+            <span class="sb sb--phys sb--soft" style="left:28%;width:32%"><b>8 → 1</b><small><i>d</i><sub>2</sub> at step 14, 19, 24 or 29</small></span>
+            <span class="sb sb--aes" style="left:60%;width:40%"><b>Aesthetic gradients</b><small>steps 30–49, survivor only</small></span>
+          </div>
+        </div>
+        <div class="sched__axis" aria-hidden="true">
+          <span style="left:0%">0</span><span style="left:20%">10</span><span style="left:40%">20</span><span style="left:60%">30</span><span style="left:80%">40</span><span style="left:100%">50</span>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="parts">
+      <article class="part reveal">
+        <p class="part__num t-phys">01</p>
+        <h3>A physics reward from a world model</h3>
+        <p>V-JEPA 2 predicts later-frame embeddings from earlier frames. Following WMReward, its <strong>prediction surprise</strong> scores physical plausibility: the less surprised the world model, the better.</p>
+      </article>
+      <article class="part reveal">
+        <p class="part__num t-phys">02</p>
+        <h3>Adaptive pruning, <i>N</i> → <i>K</i> → 1</h3>
+        <p>A stitched surrogate ranks partially denoised candidates as the world model would rank their finished videos. Once the ranking is stable, PALA prunes to <i>K</i> survivors, then to one. Every stopped trajectory funds a wider initial pool.</p>
+      </article>
+      <article class="part reveal">
+        <p class="part__num t-aes">03</p>
+        <h3>Late aesthetic guidance, survivor only</h3>
+        <p>Over steps 30–49, gradients of a stitched LAION aesthetic score update the selected latent. The first latent frame and all network weights stay fixed.</p>
+      </article>
+      <article class="part reveal">
+        <p class="part__num t-stitch">04</p>
+        <h3>Reward stitching on noisy latents</h3>
+        <p>Adapting StitchVM, a learned adapter connects a frozen prefix of the diffusion model to each reward model. Rewards are read straight from noisy latents: no clean-latent estimate, no intermediate decode.</p>
+      </article>
+    </div>
+
+    <div class="stitch reveal">
+      <div class="stitch__item">
+        <p class="stitch__label">Physics read, per call</p>
+        <p class="stitch__nums"><s>21.6 s</s><span aria-hidden="true">→</span><b>2.0 s</b></p>
+        <p class="stitch__x t-phys">11× faster</p>
+        <p class="stitch__note">vs. decode + V-JEPA 2. Memory 10.5 → 5.1 GiB, and +0.98 Physics-IQ points.</p>
+      </div>
+      <div class="stitch__item">
+        <p class="stitch__label">Aesthetic update, per call</p>
+        <p class="stitch__nums"><s>120.3 s</s><span aria-hidden="true">→</span><b>1.6 s</b></p>
+        <p class="stitch__x t-aes">76× faster</p>
+        <p class="stitch__note">vs. decode + LAION, backpropagation included. Memory 21.8 → 10.1 GiB.</p>
+      </div>
+      <p class="stitch__foot">Reward-stitching ablation on Wan2.2 Physics-IQ; memory is additional peak memory.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================== physics -->
+<section class="section section--tint" id="physics">
+  <div class="wrap">
+    <header class="section__head reveal">
+      <p class="kicker kicker--phys"><span>04</span> Physics first</p>
+      <h2>Same image, same prompt. Watch what moves.</h2>
+      <p class="section__lede">Physics-IQ scenes. All clips play in sync; the red notes mark what goes wrong.</p>
+    </header>
+
+    <div class="arena reveal" id="arena">
+      <div class="tabs" id="phys-tabs" role="tablist" aria-label="Physics scene"></div>
+      <div class="arena__top">
+        <div class="arena__prompt">
+          <p class="arena__tag">Prompt</p>
+          <p id="phys-prompt"></p>
+          <p class="arena__watch" id="phys-watch"></p>
+        </div>
+        <div class="player" id="phys-player"></div>
+      </div>
+      <div class="arena__lead" id="phys-lead"></div>
+      <div class="arena__grid" id="phys-grid"></div>
+    </div>
+    <noscript><p class="noscript">The synchronised video comparison needs JavaScript. The clips are in <code>static/videos/physics/</code>.</p></noscript>
+  </div>
+</section>
+
+<!-- ===================================================== aesthetics -->
+<section class="section" id="aesthetics">
+  <div class="wrap">
+    <header class="section__head reveal">
+      <p class="kicker kicker--aes"><span>05</span> Aesthetics later</p>
+      <h2>Finer detail, same motion.</h2>
+      <p class="section__lede">Same seed, same trajectory, 20 aesthetic-gradient updates. Drag the divider; move the window earlier to see what guidance does.</p>
+    </header>
+
+    <div class="aes reveal" id="aes">
+      <div class="tabs" id="aes-tabs" role="tablist" aria-label="Aesthetic scene"></div>
+      <div class="aes__body">
+        <div class="aes__main">
+          <div class="compare" id="compare">
+            <div class="compare__stage" id="compare-stage">
+              <video class="compare__a" muted playsinline preload="none" aria-label="Unguided video"></video>
+              <div class="compare__clip" id="compare-clip">
+                <video class="compare__b" muted playsinline preload="none" aria-label="Guided video"></video>
+              </div>
+              <span class="compare__tag compare__tag--a">Unguided</span>
+              <span class="compare__tag compare__tag--b" id="compare-tag-b">Late guidance</span>
+              <div class="compare__handle" id="compare-handle" role="slider" tabindex="0" aria-label="Comparison divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </div>
+            </div>
+          </div>
+          <div class="aes__controls">
+            <div class="seg" id="aes-windows" role="group" aria-label="Guidance window"></div>
+            <button class="toggle" id="aes-zoom" type="button" aria-pressed="false">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.500" cy="8.500" r="5" fill="none" stroke="currentColor" stroke-width="1.600"/><path d="M12.500 12.500L17 17M6.500 8.500h4M8.500 6.500v4" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/></svg>
+              Zoom on detail
+            </button>
+            <div class="player player--inline" id="aes-player"></div>
+          </div>
+        </div>
+        <aside class="aes__side">
+          <div class="heat">
+            <video muted playsinline preload="none" id="aes-heat" aria-label="Difference map between the late-guided and unguided video"></video>
+            <p><b>Where late guidance edits.</b> |late − unguided|, per pixel, mean over RGB.</p>
+          </div>
+          <p class="aes__verdict" id="aes-verdict"></p>
+          <p class="aes__hint" id="aes-hint"></p>
+        </aside>
+      </div>
+    </div>
+
+    <details class="fold reveal" id="timing-fold">
+      <summary><span class="fold__title"><small>Guidance timing</small>Late is the cheapest time to refine.</span></summary>
+      <div class="timing">
+      <div class="timing__text">
+        <p>Earlier guidance buys larger aesthetic gains and pays for them in physics. Per percent of aesthetic gain, the late window costs the least physical score in seven of eight model–benchmark pairs, and largely preserves Physics-IQ.</p>
+        <div class="bands">
+          <p class="bands__title">Change caused by guidance, early → late window</p>
+          <div class="bands__row"><span>Layout</span><b>÷ 100–140</b></div>
+          <div class="bands__row"><span>Motion</span><b>÷ 12</b></div>
+          <div class="bands__row bands__row--aes"><span>Fine appearance</span><b>÷ 5–6</b></div>
+          <p class="bands__note">Spectral change of the guided video against its unguided twin (VideoPhy-1). Late guidance still edits appearance but barely touches layout.</p>
+        </div>
+      </div>
+      <div class="card chartcard">
+        <div class="chartcard__head">
+          <h4>Physical loss per 1% aesthetic gain</h4>
+          <p>Percentage physical-score loss per 1% mean gain over six aesthetic evaluators, relative to PALA<sub>24</sub>*. Lower is better; below zero, physics improved.</p>
+          <ul class="legend" id="gw-legend"></ul>
+        </div>
+        <div class="smallmult">
+          <div><p class="smallmult__title">Wan2.2</p><div class="chart" id="chart-gw-wan"></div></div>
+          <div><p class="smallmult__title">Cosmos3-Nano</p><div class="chart" id="chart-gw-cosmos"></div></div>
+        </div>
+      </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ===================================================== benchmarks -->
+<section class="section section--tint" id="benchmarks">
+  <div class="wrap">
+    <header class="section__head reveal">
+      <p class="kicker"><span>06</span> Benchmarks</p>
+      <h2>Better physics and finer detail, with less compute.</h2>
+      <p class="section__lede">Two generators, four physical-video benchmarks, six aesthetic evaluators.</p>
+    </header>
+
+    <div class="filters reveal" id="filters">
+      <div class="filters__group">
+        <span class="filters__label">Generator</span>
+        <div class="seg" id="f-gen" role="group" aria-label="Generator"></div>
+      </div>
+      <div class="filters__group">
+        <span class="filters__label">Benchmark</span>
+        <div class="seg" id="f-bench" role="group" aria-label="Benchmark"></div>
+      </div>
+    </div>
+
+    <div class="bench">
+      <div class="card chartcard chartcard--main reveal">
+        <div class="chartcard__head">
+          <h4 id="eff-title">Physical score against inference cost</h4>
+          <p id="eff-sub"></p>
+          <ul class="legend" id="eff-legend"></ul>
+        </div>
+        <div class="chart" id="chart-eff"></div>
+      </div>
+      <div class="card chartcard reveal">
+        <div class="chartcard__head">
+          <h4>Aesthetic change against a single sample</h4>
+          <p id="aes-sub"></p>
+        </div>
+        <div class="chart" id="chart-aes"></div>
+      </div>
+    </div>
+
+    <details class="tablewrap reveal" id="tablewrap">
+      <summary><span id="table-title">Full table</span></summary>
+      <div class="tablescroll" id="table-main"></div>
+      <p class="tablenote">GPU-seconds per output on an NVIDIA GH200 (denoising, reward evaluation, decoding, guidance); speedup relative to Best-of-16. PALA<sub><i>N</i></sub> starts from <i>N</i> candidates and keeps <i>K</i> = 8; * omits aesthetic guidance. “Stitch” is reward stitching. Image-to-video, 704 × 1280, 121 frames, 50 UniPC steps.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ======================================================= takeaway -->
+<section class="section" id="takeaway">
+  <div class="wrap">
+    <header class="section__head reveal">
+      <p class="kicker"><span>07</span> Take-home</p>
+      <h2>Physics first. Aesthetics later.</h2>
+    </header>
+    <div class="take">
+      <div class="take__item reveal">
+        <p class="take__num">01</p>
+        <h3>Explore broadly</h3>
+        <p>Start from many independent noise seeds under the same image and prompt.</p>
+      </div>
+      <div class="take__item reveal">
+        <p class="take__num t-phys">02</p>
+        <h3>Prune smarter</h3>
+        <p>A stitched surrogate predicts how the world model would rank the finished videos. As rankings stabilise, the pool shrinks to one.</p>
+      </div>
+      <div class="take__item reveal">
+        <p class="take__num t-aes">03</p>
+        <h3>Refine the survivor</h3>
+        <p>A second stitched reward guides its appearance in the final steps. Then decode, once.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== cite -->
+<section class="section section--cite" id="cite">
+  <div class="wrap">
+    <header class="section__head reveal">
+      <p class="kicker"><span>08</span> Citation</p>
+      <h2>Cite PALA</h2>
+    </header>
+    <div class="bib reveal">
+      <button class="bib__copy" id="bib-copy" type="button">Copy BibTeX</button>
+<pre id="bib-text">@article{zhao2026pala,
+  title   = {Physics First, Aesthetics Later: Efficient Inference-Time
+             Reward Alignment for Video Generation},
+  author  = {Zhao, Zixiang and Gong, Yanfei and Go, Hyojun and
+             Liu, Ping and Schindler, Konrad},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <p><b>PALA</b> · Physics-first, Aesthetics-Later Alignment</p>
+    <p>ETH Zürich · Zhejiang University · <a href="mailto:zixiang.zhao@ethz.ch">zixiang.zhao@ethz.ch</a></p>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="status" aria-live="polite" hidden></div>
+
+<script defer src="static/js/data.js"></script>
+<script defer src="static/js/hero.js"></script>
+<script defer src="static/js/media.js"></script>
+<script defer src="static/js/charts.js"></script>
+<script defer src="static/js/main.js"></script>
+</body>
+</html>
