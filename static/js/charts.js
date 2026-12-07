@@ -332,13 +332,12 @@
     });
   }
 
-  /* ----------------------------------------------------- 4. full table */
-  function renderTable(state) {
-    const root = document.getElementById("table-main");
+  /* ---------------------------------- 4. full tables, one per generator */
+  function renderTable(state) { D.generators.forEach((g) => renderTableFor(g.id, state)); }
+  function renderTableFor(genId, state) {
+    const root = document.getElementById("table-" + genId);
     if (!root) return;
-    const gen = D.generators.find((g) => g.id === state.gen);
-    const R = D.results[state.gen];
-    document.getElementById("table-title").textContent = "All four benchmarks on " + gen.name + " (Table 1 of the paper)";
+    const R = D.results[genId];
     const cols = [
       { key: "piq", name: "Physics-IQ Verified", fmt: (i) => R.piq[i][0].toFixed(2), best: [(i) => R.piq[i][0]], on: ["piq"] },
       { key: "vp1", name: "VideoPhy-1 · PC pass rate (%)", fmt: (i) => R.vp1[i][0].toFixed(1), best: [(i) => R.vp1[i][0]], on: ["vp1"] },

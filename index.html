@@ -154,7 +154,7 @@
     <div class="stat reveal">
       <p class="stat__value t-aes"><span data-count="76" data-suffix="×" data-digits="0">76×</span></p>
       <p class="stat__label">faster aesthetic gradient step</p>
-      <p class="stat__note">Reward stitching reads noisy latents directly; physics reads are 11× faster. No intermediate decode.</p>
+      <p class="stat__note">Reward stitching reads noisy latents directly; physics scoring is 11× faster. No intermediate decode.</p>
     </div>
   </div>
 </section>
@@ -198,7 +198,7 @@
 
     <details class="abstract reveal">
       <summary><span>Abstract</span></summary>
-      <p>Generating visually appealing videos with plausible physical dynamics requires aligning distinct objectives under a limited inference budget. For conventional best-of-<i>N</i> selection, one must fully generate every candidate, while reward guidance on decoded videos incurs repeated reconstruction and differentiation costs. We propose <strong>PALA</strong> (<strong>P</strong>hysics-first, <strong>A</strong>esthetics-<strong>L</strong>ater <strong>A</strong>lignment), a framework that reallocates inference compute across denoising stages to efficiently align physical plausibility and visual quality. Motivated by the observation that, during denoising, structure and motion emerge before detailed appearance, PALA separates physics-based selection from aesthetic refinement. Many independent trajectories are explored but ranked and pruned early with the help of a learned surrogate function for a physics reward, derived from a latent world model. Pruning avoids completing implausible candidates, thus enabling a larger initial candidate pool under the same inference budget. PALA then applies late denoising steps with aesthetic gradients only to the best candidate trajectory, limiting interference with structure and motion. Both stages adapt reward stitching to score noisy video latents directly and avoid intermediate video decoding, while keeping the generator parameters fixed. Experiments with Wan2.2 and Cosmos3-Nano demonstrate that PALA improves both physical plausibility and aesthetic quality, while at the same time reducing inference cost. Systematic analyses further support PALA’s staggered alignment strategy across denoising stages.</p>
+      <p>Generating visually appealing videos with plausible physical dynamics requires aligning distinct objectives under a limited inference budget. For conventional Best-of-<i>N</i> selection, one must fully generate every candidate, while reward guidance on decoded videos incurs repeated reconstruction and differentiation costs. We propose <strong>PALA</strong> (<strong>P</strong>hysics-first, <strong>A</strong>esthetics-<strong>L</strong>ater <strong>A</strong>lignment), a framework that reallocates inference compute across denoising stages to efficiently align physical plausibility and visual quality. Motivated by the observation that, during denoising, structure and motion emerge before detailed appearance, PALA separates physics-based selection from aesthetic refinement. Many independent trajectories are explored but ranked and pruned early with the help of a learned surrogate function for a physics reward, derived from a latent world model. Pruning avoids completing implausible candidates, thus enabling a larger initial candidate pool under the same inference budget. PALA then applies late denoising steps with aesthetic gradients only to the best candidate trajectory, limiting interference with structure and motion. Both stages adapt reward stitching to score noisy video latents directly and avoid intermediate video decoding, while keeping the generator parameters fixed. Experiments with Wan2.2 and Cosmos3-Nano demonstrate that PALA improves both physical plausibility and aesthetic quality, while at the same time reducing inference cost. Systematic analyses further support PALA’s staged alignment strategy across denoising stages.</p>
     </details>
   </div>
 </section>
@@ -359,7 +359,7 @@
 
     <div class="stitch reveal">
       <div class="stitch__item">
-        <p class="stitch__label">Physics read, per call</p>
+        <p class="stitch__label">Physics scoring, per call</p>
         <p class="stitch__nums"><s>21.6 s</s><span aria-hidden="true">→</span><b>2.0 s</b></p>
         <p class="stitch__x t-phys">11× faster</p>
         <p class="stitch__note">vs. decode + V-JEPA 2. Memory 10.5 → 5.1 GiB, and +0.98 Physics-IQ points.</p>
@@ -514,10 +514,15 @@
       </div>
     </div>
 
-    <details class="tablewrap reveal" id="tablewrap">
-      <summary><span id="table-title">Full table</span></summary>
-      <div class="tablescroll" id="table-main"></div>
-      <p class="tablenote">GPU-seconds per output on an NVIDIA GH200 (denoising, reward evaluation, decoding, guidance); speedup relative to Best-of-16. PALA<sub><i>N</i></sub> starts from <i>N</i> candidates and keeps <i>K</i> = 8; * omits aesthetic guidance. “Stitch” is reward stitching. Image-to-video, 704 × 1280, 121 frames, 50 UniPC steps.</p>
+    <details class="tablewrap reveal" id="tablewrap-wan">
+      <summary><span>All four benchmarks on Wan2.2 (Table 1 of the paper)</span></summary>
+      <div class="tablescroll" id="table-wan"></div>
+      <p class="tablenote">GPU-seconds per output on an NVIDIA GH200 (denoising, reward evaluation, decoding, guidance); speedup relative to Best-of-16. PALA<sub><i>N</i></sub> starts from <i>N</i> candidates and keeps <i>K</i> = 8; * omits aesthetic guidance. “Stitch” is reward stitching. 704 × 1280, 121 frames, 50 UniPC steps; text-to-video for VideoPhy-1/2, image-to-video for Physics-IQ and Morpheus.</p>
+    </details>
+    <details class="tablewrap reveal" id="tablewrap-cosmos">
+      <summary><span>All four benchmarks on Cosmos3-Nano (Table 1 of the paper)</span></summary>
+      <div class="tablescroll" id="table-cosmos"></div>
+      <p class="tablenote">GPU-seconds per output on an NVIDIA GH200 (denoising, reward evaluation, decoding, guidance); speedup relative to Best-of-16. PALA<sub><i>N</i></sub> starts from <i>N</i> candidates and keeps <i>K</i> = 8; * omits aesthetic guidance. “Stitch” is reward stitching. 704 × 1280, 121 frames, 50 UniPC steps; text-to-video for VideoPhy-1/2, image-to-video for Physics-IQ and Morpheus.</p>
     </details>
   </div>
 </section>
@@ -533,7 +538,7 @@
       <div class="take__item reveal">
         <p class="take__num">01</p>
         <h3>Explore broadly</h3>
-        <p>Start from many independent noise seeds under the same image and prompt.</p>
+        <p>Start from many independent noise seeds under the same conditioning.</p>
       </div>
       <div class="take__item reveal">
         <p class="take__num t-phys">02</p>
