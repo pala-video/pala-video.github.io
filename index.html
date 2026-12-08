@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PALA — Physics First, Aesthetics Later</title>
+<!-- Umami Analytics -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="99c50a3c-d5df-4e2b-9f79-aaf13f38dd6f" data-domains="pala-video.github.io"></script>
 <meta name="description" content="PALA reallocates inference compute across denoising stages: early physics-guided trajectory pruning, then late aesthetic gradient guidance, both on noisy latents with a frozen video generator.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Physics First, Aesthetics Later: Efficient Inference-Time Reward Alignment for Video Generation">
@@ -44,7 +46,7 @@
       <a href="#benchmarks">Benchmarks</a>
       <a href="#cite">Cite</a>
     </nav>
-    <a class="nav__cta" data-link="paper" href="#">Read paper <span aria-hidden="true">↗</span></a>
+    <a class="nav__cta" data-link="paper" href="#" data-umami-event="paper" data-umami-event-from="nav">Read paper <span aria-hidden="true">↗</span></a>
   </div>
 </header>
 
@@ -74,15 +76,15 @@
     </p>
 
     <div class="actions">
-      <a class="btn btn--solid" data-link="paper" href="#">
+      <a class="btn btn--solid" data-link="paper" href="#" data-umami-event="paper" data-umami-event-from="hero">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3.5 3.5v11.5h-10.5z M12 2.5v3.5h3.5 M7.5 10h5 M7.5 13h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
         Paper
       </a>
-      <a class="btn" href="#film">
+      <a class="btn" href="#film" data-umami-event="film" data-umami-event-from="hero">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5.2v9.6l8-4.8z" fill="currentColor"/></svg>
         Watch the film
       </a>
-      <a class="btn" data-link="code" href="#">
+      <a class="btn" data-link="code" href="#" data-umami-event="code">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 6l-4 4 4 4 M13 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Code
       </a>
@@ -189,7 +191,7 @@
         <video id="film-video" controls preload="none" playsinline poster="static/videos/overview/poster.jpg">
           <source src="static/videos/overview/pala_overview.mp4" type="video/mp4">
         </video>
-        <button class="film__play" id="film-play" type="button" aria-label="Play the overview film">
+        <button class="film__play" id="film-play" type="button" data-umami-event="film" data-umami-event-from="player" aria-label="Play the overview film">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z" fill="currentColor"/></svg>
         </button>
       </div>
@@ -562,7 +564,7 @@
       <h2>Cite PALA</h2>
     </header>
     <div class="bib reveal">
-      <button class="bib__copy" id="bib-copy" type="button">Copy BibTeX</button>
+      <button class="bib__copy" id="bib-copy" type="button" data-umami-event="bibtex-copy">Copy BibTeX</button>
 <pre id="bib-text">@article{zhao2026pala,
   title   = {Physics First, Aesthetics Later: Efficient Inference-Time
              Reward Alignment for Video Generation},
