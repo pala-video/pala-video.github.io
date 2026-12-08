@@ -6,7 +6,7 @@ window.PALA = {
   /* Fill these in when the links exist. An empty string renders the button
    * as "coming soon" and keeps it disabled. */
   links: {
-    paper: "",   // e.g. "https://arxiv.org/abs/XXXX.XXXXX"
+    paper: "https://arxiv.org/abs/2612.11706",
     code: "",    // e.g. "https://github.com/pala-video/pala"
   },
 
